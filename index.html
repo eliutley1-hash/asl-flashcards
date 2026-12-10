@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ASL alphabet · Eli Utley</title>
+  <meta name="description" content="Free flashcards for learning the ASL alphabet with your webcam.">
+  <style>
+    :root { --bg: #fcfcfb; --ink: #0b0b0b; --mute: #8a8a87; --line: #e7e7e4; --gutter: clamp(20px, 5vw, 72px); font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: var(--bg); color: var(--ink); }
+    body { min-height: 100svh; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+  </style>
+  <style>
+    html, body { overflow-x: clip; max-width: 100%; overscroll-behavior-x: none; }
+    body { touch-action: pan-y pinch-zoom; }
+    img, video, canvas, svg { max-width: 100%; }
+    .asl-page { min-height: 100svh; padding: 120px var(--gutter) 80px; max-width: 760px; }
+    .asl-page h1 { font-size: clamp(44px, 7vw, 112px); line-height: 0.92; letter-spacing: -0.045em; }
+    .asl-page .lede { margin-top: 22px; font-size: 18px; line-height: 1.45; }
+    .asl-note { margin-top: 36px; padding-top: 22px; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.55; }
+    .asl-note h2, .asl-how h2 { font-size: 13px; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; margin-bottom: 12px; }
+    .asl-note p + p { margin-top: 12px; }
+    .asl-note ul { margin: 10px 0 0 18px; }
+    .asl-note li + li { margin-top: 6px; }
+    .asl-note a, .asl-small a { text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+    .asl-how { margin-top: 32px; padding-top: 22px; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.55; }
+    .asl-how ol { margin-left: 18px; }
+    .asl-how li + li { margin-top: 6px; }
+    .asl-go { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 10px; }
+    .asl-go button { padding: 14px 22px; border: 1px solid var(--ink); background: var(--ink); color: var(--bg); font: 600 16px/1 "Helvetica Neue", Helvetica, Arial, sans-serif; cursor: pointer; }
+    .asl-go button.alt { background: transparent; color: var(--ink); }
+    .asl-count { margin-top: 18px; font-size: 15px; line-height: 1.45; }
+    .asl-count b { font-weight: 700; }
+    .asl-open, .asl-more { margin-top: 40px; padding-top: 22px; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.55; }
+    .asl-open h2, .asl-more h2 { font-size: 13px; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; margin-bottom: 12px; }
+    .asl-row { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
+    .asl-btn { display: inline-flex; align-items: center; padding: 12px 18px; border: 1px solid var(--ink); background: var(--ink); color: var(--bg); font: 600 15px/1 "Helvetica Neue", Helvetica, Arial, sans-serif; text-decoration: none; cursor: pointer; }
+    .asl-btn.alt { background: transparent; color: var(--ink); }
+    .asl-copy { display: flex; min-width: 0; flex: 1 1 280px; border: 1px solid var(--line); }
+    .asl-copy code { flex: 1; min-width: 0; padding: 12px; font-size: 13px; overflow-wrap: anywhere; }
+    .asl-copy button { border: 0; border-left: 1px solid var(--line); background: transparent; color: var(--ink); padding: 0 16px; font: 600 14px/1 "Helvetica Neue", Helvetica, Arial, sans-serif; cursor: pointer; }
+    #setup { position: fixed; inset: 0; z-index: 60; display: none; place-items: center; background: rgba(11, 11, 11, 0.92); padding: 16px; }
+    #setup.on { display: grid; }
+    #setup > div { background: #fcfcfb; color: #111; max-width: 440px; width: 100%; padding: 24px 22px; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; max-height: calc(100svh - 32px); overflow-y: auto; }
+    #setup h2 { font-size: 26px; letter-spacing: -0.02em; }
+    #setup ol { margin: 14px 0 0 20px; font-size: 16px; line-height: 1.45; }
+    #setup li + li { margin-top: 8px; }
+    #setup button { margin-top: 20px; width: 100%; padding: 14px; border: 0; background: #111; color: #fcfcfb; font: 600 16px/1 "Helvetica Neue", Helvetica, Arial, sans-serif; cursor: pointer; }
+    .asl-small { margin-top: 14px; font-size: 13px; color: var(--mute); line-height: 1.5; }
+
+    /* the flashcards */
+    #stage { position: fixed; inset: 0; z-index: 50; display: none; grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); background: #0b0b0b; color: #111; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+    #stage.on { display: grid; }
+    #card { background: #fcfcfb; display: flex; flex-direction: column; min-height: 0; overflow-y: auto; padding: 22px 22px 18px; transition: background 160ms ease-out; }
+    #card.right { background: #d9f7df; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px; color: #6b6b68; }
+    .card-top button { border: 0; background: none; font: inherit; color: #111; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 4px 0; }
+    #letter { margin-top: 10px; font-size: clamp(72px, 12vh, 120px); font-weight: 700; line-height: 1; letter-spacing: -0.04em; display: flex; align-items: center; gap: 14px; }
+    #letter.long { font-size: clamp(40px, 7vh, 64px); }
+    #check { width: 1.1em; height: 1.1em; border-radius: 50%; border: 2px solid #111; display: inline-grid; place-items: center; font-size: 0.36em; line-height: 1; opacity: 0; }
+    #card.right #check { opacity: 1; background: #1a9e3a; border-color: #1a9e3a; color: #fff; }
+    #picWrap { margin-top: 12px; position: relative; }
+    #pic { width: 100%; aspect-ratio: 4 / 3; display: block; object-fit: contain; }
+    #pic.shake { animation: shake 900ms ease-in-out infinite; }
+    @keyframes shake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-9deg); } 75% { transform: rotate(9deg); } }
+    @media (prefers-reduced-motion: reduce) { #pic.shake { animation: none; } }
+    .pic-credit { margin: 4px 0 0; font-size: 11px; color: #8a8a87; }
+    .pic-credit a { color: inherit; }
+    #picWrap.hidden #pic { visibility: hidden; }
+    #tip { margin-top: 8px; font-size: 16px; line-height: 1.45; min-height: 2.9em; }
+    #picWrap.hidden + #tip { visibility: hidden; }
+    #state { margin-top: 12px; font-size: 14px; color: #6b6b68; min-height: 1.4em; }
+    #card.right #state { color: #12702a; font-weight: 600; }
+    .card-buttons { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .card-buttons button { padding: 11px 16px; border: 1px solid #111; background: #fcfcfb; color: #111; font: 500 15px/1 "Helvetica Neue", Helvetica, Arial, sans-serif; cursor: pointer; }
+    .card-buttons button.main { background: #111; color: #fcfcfb; }
+    #strip { margin-top: auto; padding-top: 18px; display: flex; flex-wrap: wrap; gap: 3px; }
+    #strip span { min-width: 22px; padding: 0 3px; box-sizing: border-box; height: 24px; display: grid; place-items: center; font-size: 12px; color: #8a8a87; border: 1px solid #e3e3e0; cursor: pointer; }
+    #strip span.done { background: #1a9e3a; border-color: #1a9e3a; color: #fff; }
+    #strip span.now { border-color: #111; color: #111; font-weight: 700; }
+    #strip span.done.now { color: #fff; outline: 2px solid #111; outline-offset: 1px; }
+    #camBox { position: relative; min-width: 0; min-height: 0; }
+    #camBox canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    #cam { display: none; }
+    #status { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: #fff; font-size: 16px; text-align: center; width: calc(100% - 40px); }
+    @media (max-width: 760px) {
+      #stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: 40svh minmax(0, 1fr); }
+      #camBox { grid-row: 1; }
+      #card { grid-row: 2; padding: 14px 16px 14px; }
+      #letter { margin-top: 4px; font-size: 64px; }
+      #picWrap { margin-top: 4px; }
+      #pic { aspect-ratio: 5 / 2; }
+      #tip { font-size: 15px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="asl-page">
+    <h1>ASL alphabet</h1>
+    <p class="lede">Free flashcards for learning the ASL alphabet, numbers 1 to 10 and I Love You with your webcam.</p>
+
+    <section class="asl-note" aria-label="A note first">
+      <h2>A note first</h2>
+      <p>I'm hearing, and I've known ASL since I was a kid. Both of my dad's parents are Deaf, so I grew up around it. Since then, friends have asked me to help them learn, so I built this as a free way to practice the basics of ASL with your webcam.</p>
+      <p>I believe language should be accessible to everyone. This is free and it always will be. I'm not selling it as a service, and I never want anyone to think I am.</p>
+      <p>I have a lot of respect for the Deaf community, and I want everyone to have the chance to learn this amazing language.</p>
+      <p>This is a practice tool, not a teacher. It learned the letters from my own hand, so it gets some wrong, and the alphabet is only a small part of ASL. To really learn it, learn from Deaf teachers:</p>
+      <ul>
+        <li><a href="https://gallaudet.edu/asl-connect/" target="_blank" rel="noopener">Gallaudet University ASL Connect</a>, taught by Deaf instructors, with free lessons to start</li>
+        <li><a href="https://www.nad.org/" target="_blank" rel="noopener">National Association of the Deaf</a></li>
+        <li>Classes and events from the Deaf community where you live</li>
+      </ul>
+    </section>
+
+    <section class="asl-how" aria-label="How it works">
+      <h2>How it works</h2>
+      <ol>
+        <li>Each card shows a letter or number and a picture of the hand shape.</li>
+        <li>Hold your hand up to the camera and copy it. When it reads the sign, the card turns green and gets checked off.</li>
+        <li>After A to Z, 1 to 10 and I Love You, it quizzes you. You get the sign with no picture. Press Hint if you get stuck.</li>
+      </ol>
+    </section>
+
+    <div class="asl-go">
+      <button id="start">Start the cards</button>
+      <button id="startQuiz" class="alt">Skip to the quiz</button>
+    </div>
+    <p class="asl-small">Your camera stays on your device. Nothing is recorded or uploaded. Hand tracking by Google MediaPipe. Hand drawings from the <a href="https://commons.wikimedia.org/wiki/File:Asl_alphabet_gallaudet.svg">Gallaudet ASL chart</a> (public domain). Photos for 1 to 5 by <a href="https://commons.wikimedia.org/wiki/File:1@BackForward.jpg">Mario Carneiro</a> and I Love You by <a href="https://commons.wikimedia.org/wiki/File:ASL_ILY@Side-PalmForward_(Cut_out).jpg">Rodasmith</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA</a>), cropped. All via Wikimedia Commons.</p>
+
+    <section class="asl-open" aria-label="Free and open">
+      <h2>Free and open</h2>
+      <p>Language is free, so this is too. All the code is public on GitHub. Anyone can download it, use it, or make it better. If it helped you, a star on GitHub helps other people find it.</p>
+      <div class="asl-row">
+        <a class="asl-btn" href="https://github.com/eliutley1-hash/asl-flashcards" target="_blank" rel="noopener">Star it on GitHub</a>
+        <div class="asl-copy"><code id="repoUrl">https://github.com/eliutley1-hash/asl-flashcards</code><button id="copyRepo" type="button">Copy link</button></div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="setup" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
+    <div>
+      <h2 id="setupTitle">Before you start</h2>
+      <ol>
+        <li>Prop your phone or laptop up so the camera faces you.</li>
+        <li>Step back 2 to 3 feet, so your hand and shoulders fit in the picture.</li>
+        <li>Face a light or a window. A bright window behind you makes your hand hard to see.</li>
+        <li>Hold up one hand at chest height.</li>
+      </ol>
+      <button id="setupGo" type="button">I'm set, start the camera</button>
+    </div>
+  </div>
+
+  <div id="stage" aria-label="Flashcards">
+    <section id="card" aria-live="polite">
+      <div class="card-top"><span id="where">Card 1 of 36</span><button id="close">Close</button></div>
+      <div id="letter"><span id="letterText">A</span><span id="check" aria-hidden="true">✓</span></div>
+      <div id="picWrap"><img id="pic" alt=""></div>
+      <p id="tip"></p>
+      <p id="state"></p>
+      <div class="card-buttons" id="buttons"></div>
+      <div id="strip" aria-label="Letters"></div>
+    </section>
+    <div id="camBox">
+      <video id="cam" playsinline muted></video>
+      <canvas id="out"></canvas>
+      <div id="status">Loading hand tracking...</div>
+    </div>
+  </div>
+
+<script type="module">
+import { FilesetResolver, HandLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+import { AlphabetModel, LETTERS, strokeDistance } from "./asl-app/model.js";
+
+// The reader is the finger-frame ASL model, trained on Eli's scans
+// (asl-app/data.json). The card pictures are the public domain Gallaudet
+// chart drawings (asl-app/hands/<sign>.svg); 10 uses the A hand, shaking.
+const TIPS = {
+  A: "Make a fist. Your thumb rests straight up against the side of your pointer finger.",
+  B: "Four fingers straight up and together. Fold your thumb across your palm.",
+  C: "Curve your fingers and thumb into the shape of a C.",
+  D: "Pointer finger straight up. The other fingertips touch your thumb in a circle.",
+  E: "Bend your fingers down so the tips rest on your thumb, tucked across your palm.",
+  F: "Touch your thumb and pointer finger in a circle. The other three fingers point up and spread.",
+  G: "Hand sideways. Pointer finger and thumb point out, parallel to each other.",
+  H: "Hand sideways. Pointer and middle finger point out together.",
+  I: "Make a fist with your pinky straight up.",
+  J: "Make an I, then draw a J in the air with your pinky: down, then curve.",
+  K: "Pointer and middle finger up in a V. Your thumb touches the middle finger between them.",
+  L: "Pointer finger up and thumb out, making an L.",
+  M: "Tuck your thumb under your first three fingers.",
+  N: "Tuck your thumb under your first two fingers.",
+  O: "All your fingertips touch your thumb, making an O.",
+  P: "Make a K, then tip your hand so it points down.",
+  Q: "Make a G, then tip your hand so it points down.",
+  R: "Cross your middle finger over your pointer finger.",
+  S: "Make a fist with your thumb across the front of your fingers.",
+  T: "Make a fist with your thumb tucked between your pointer and middle finger.",
+  U: "Pointer and middle finger straight up and together.",
+  V: "Pointer and middle finger straight up and spread apart.",
+  W: "Pointer, middle and ring finger up and spread.",
+  X: "Make a fist with your pointer finger raised and hooked.",
+  Y: "Thumb and pinky out, the other fingers folded down.",
+  Z: "Point your pointer finger out and draw a Z in the air.",
+  1: "Pointer finger up, palm facing you.",
+  2: "Pointer and middle finger up and spread, palm facing you.",
+  3: "Thumb, pointer and middle finger up, palm facing you.",
+  4: "Four fingers up and spread, thumb tucked in, palm facing you.",
+  5: "All five fingers up and spread, palm facing you.",
+  6: "Thumb touches your pinky. The other three fingers point up.",
+  7: "Thumb touches your ring finger. The others point up.",
+  8: "Thumb touches your middle finger. The others point up.",
+  9: "Thumb touches your pointer finger. The others point up.",
+  10: "Thumbs up, and shake it side to side a little.",
+  ILY: "Thumb, pointer finger and pinky out. Middle and ring fingers folded down. Palm faces out.",
+};
+const LABELS = { ILY: "I Love You" };
+const label = (s) => LABELS[s] || s;
+// card pictures: Gallaudet chart drawings, except 1 to 5 (palm toward the
+// signer, photos by Mario Carneiro) and I Love You (photo by Rodasmith)
+const PICTURES = { 1: "1.jpg", 2: "2.jpg", 3: "3.jpg", 4: "4.jpg", 5: "5.jpg", 10: "A.svg", ILY: "ILY.jpg" };
+const NUMBERS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"];
+const DECK = [...LETTERS, ...NUMBERS, "ILY"], LAST = DECK.length - 1;
+const isNumber = (s) => NUMBERS.includes(s);
+const WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm";
+const $ = (id) => document.getElementById(id);
+const stage = $("stage"), card = $("card"), statusEl = $("status"), video = $("cam"), out = $("out"), camBox = $("camBox");
+const ctx = out.getContext("2d"), pic = $("pic");
+
+// ---------- data ----------
+const alphabet = new AlphabetModel(), numbers = new AlphabetModel();
+const hasData = (s) => s === "ILY" || (isNumber(s) ? numbers : alphabet).count(s) > 0;
+const dataReady = Promise.all([
+  fetch("./asl-app/data.json").then((r) => r.json()).then((data) => {
+    for (const [sign, frames] of Object.entries(data.samples || {})) (isNumber(sign) ? numbers : alphabet).samples[sign] = frames;
+    alphabet.strokes = data.strokes || {}; alphabet.cache = numbers.cache = null;
+  })
+]);
+
+// ---------- layout: the camera fills its box, mirrored like a selfie ----------
+let W = 0, H = 0, dpr = 1, layout = { offX: 0, offY: 0, dispW: 0, dispH: 0 };
+function resize() {
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = Math.round(camBox.clientWidth * dpr); H = Math.round(camBox.clientHeight * dpr);
+  out.width = W; out.height = H;
+  const vw = video.videoWidth || 1280, vh = video.videoHeight || 720;
+  const scale = Math.max(W / vw, H / vh);
+  layout = { dispW: vw * scale, dispH: vh * scale, offX: (W - vw * scale) / 2, offY: (H - vh * scale) / 2 };
+}
+new ResizeObserver(resize).observe(camBox);
+new ResizeObserver(resize).observe(pic);
+const toScreen = (p) => [layout.offX + (1 - p.x) * layout.dispW, layout.offY + p.y * layout.dispH];
+const distance = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+const len3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+const straightness = (p, [m, pip, dip, tip]) => len3(p[m], p[tip]) / Math.max(len3(p[m], p[pip]) + len3(p[pip], p[dip]) + len3(p[dip], p[tip]), 1e-6);
+
+// ---------- tracking ----------
+let landmarker = null;
+async function setupTracking() {
+  const files = await FilesetResolver.forVisionTasks(WASM);
+  const options = (delegate) => ({
+    baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task", delegate },
+    runningMode: "VIDEO", numHands: 1, minHandDetectionConfidence: 0.5, minHandPresenceConfidence: 0.6, minTrackingConfidence: 0.6,
+  });
+  try { landmarker = await HandLandmarker.createFromOptions(files, options("GPU")); }
+  catch { landmarker = await HandLandmarker.createFromOptions(files, options("CPU")); }
+}
+
+// ---------- the cards ----------
+const SAVE_KEY = "asl-cards-v1";
+const learned = new Set((() => { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || "[]"); } catch { return []; } })());
+const saveLearned = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify([...learned])); } catch {} };
+const shuffle = (list) => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+// mode: "learn" (picture shown), "quizIntro", "quiz" (no picture until Hint), "done"
+const game = { mode: "learn", index: 0, quiz: [], quizAt: 0, hinted: new Set(), skipped: new Set(), isHint: false, rightAt: 0 };
+const target = () => game.mode === "quiz" ? game.quiz[game.quizAt] : DECK[game.index];
+
+function button(label, onClick, isMain = false) {
+  const b = document.createElement("button"); b.textContent = label; b.onclick = onClick; if (isMain) b.className = "main"; return b;
+}
+function render() {
+  const buttons = $("buttons"); buttons.innerHTML = "";
+  card.classList.toggle("right", !!game.rightAt);
+  $("picWrap").classList.toggle("hidden", game.mode === "quiz" && !game.isHint);
+  $("picWrap").style.display = game.mode === "quizIntro" || game.mode === "done" ? "none" : "";
+  const letter = target();
+  if (game.mode === "learn") {
+    $("where").textContent = `Card ${game.index + 1} of ${DECK.length}`;
+    $("letterText").textContent = label(letter); $("letter").classList.toggle("long", label(letter).length > 3);
+    $("tip").textContent = TIPS[letter];
+    $("state").textContent = game.rightAt ? "You got it." : hasData(letter) ? (letter === "10" ? "Make the shape, then shake it side to side." : AIR_LETTERS.some((a) => a.letter === letter) ? "Make the shape, then draw it in the air." : "Copy the picture and hold it still.") : "This one can't be read yet. Press Skip.";
+    buttons.append(button("Back", () => go(game.index - 1)), button(game.index === LAST ? "Go to the quiz" : "Skip", () => (game.index === LAST ? quizIntro() : go(game.index + 1))));
+  } else if (game.mode === "quizIntro") {
+    $("where").textContent = `${learned.size} of ${DECK.length} checked off`;
+    $("letterText").textContent = "Quiz";
+    $("tip").textContent = "Now try them with no picture. They come in a random order. Press Hint if you get stuck.";
+    $("state").textContent = "";
+    buttons.append(button("Start the quiz", startQuiz, true), button("Back to the cards", () => go(0)));
+  } else if (game.mode === "quiz") {
+    $("where").textContent = `Quiz ${game.quizAt + 1} of ${game.quiz.length}`;
+    $("letterText").textContent = label(letter); $("letter").classList.toggle("long", label(letter).length > 3);
+    $("tip").textContent = TIPS[letter];
+    $("state").textContent = game.rightAt ? "You got it." : "Sign it.";
+    buttons.append(button(game.isHint ? "Hide hint" : "Hint", () => { game.isHint = !game.isHint; if (game.isHint) game.hinted.add(letter); render(); }), button("Skip", () => { game.skipped.add(letter); nextQuiz(); }));
+  } else {
+    const clean = game.quiz.length - game.hinted.size - game.skipped.size;
+    $("where").textContent = "Quiz done";
+    $("letterText").textContent = `${clean}/${game.quiz.length}`;
+    $("tip").textContent = `${clean} without a hint${game.hinted.size ? `, ${game.hinted.size} with a hint` : ""}${game.skipped.size ? `, ${game.skipped.size} skipped` : ""}.${game.hinted.size + game.skipped.size ? ` Work on: ${[...new Set([...game.hinted, ...game.skipped])].sort().join(" ")}` : " Every letter, no help."}`;
+    $("state").textContent = "";
+    buttons.append(button("Quiz again", startQuiz, true), button("Back to the cards", () => go(0)));
+  }
+  const now = game.mode === "learn" ? game.index : -1;
+  $("strip").innerHTML = DECK.map((l, i) => `<span data-i="${i}" class="${learned.has(l) ? "done" : ""} ${i === now ? "now" : ""}">${l}</span>`).join("");
+}
+$("strip").addEventListener("click", (e) => { const i = e.target.dataset?.i; if (i !== undefined) go(+i); });
+function go(i) { game.mode = "learn"; game.index = Math.max(0, Math.min(LAST, i)); reset(); render(); }
+function quizIntro() { game.mode = "quizIntro"; reset(); render(); }
+function startQuiz() { game.mode = "quiz"; game.quiz = shuffle(DECK.filter(hasData)); game.quizAt = 0; game.hinted = new Set(); game.skipped = new Set(); reset(); render(); }
+function nextQuiz() { game.quizAt++; reset(); if (game.quizAt >= game.quiz.length) { game.mode = "done"; } render(); }
+// a side to side shake: the wrist changes direction at least twice in the
+// last 1.2 s, each swing at least a quarter of a palm wide
+function isShaking(now) {
+  const run = read.trail.filter((q) => now - q.t < 1200);
+  if (run.length < 8) return false;
+  const palm = run.reduce((sum, q) => sum + q.size, 0) / run.length, need = palm * 0.25;
+  let turns = 0, dir = 0, ext = run[0].tips[0][0];
+  for (const q of run) {
+    const x = q.tips[0][0];
+    if (dir === 0) { if (Math.abs(x - ext) > need) { dir = Math.sign(x - ext); ext = x; } }
+    else if ((x - ext) * dir > 0) ext = x;
+    else if ((ext - x) * dir > need) { turns++; dir = -dir; ext = x; }
+  }
+  return turns >= 2;
+}
+function reset() { game.rightAt = 0; read.tenAt = 0; game.isHint = false; read.history = []; read.shown = null; read.hold = null; read.trail = []; read.airCooldown = performance.now() + 600; read.firstSeen = 0; }
+function gotIt(now) {
+  if (game.rightAt) return;
+  game.rightAt = now;
+  if (game.mode === "learn") { learned.add(target()); saveLearned(); if (DECK.every((l) => learned.has(l))) countOnce("finish"); }
+  render();
+  const at = now;
+  setTimeout(() => {
+    if (game.rightAt !== at) return;
+    if (game.mode === "learn") game.index === LAST ? quizIntro() : go(game.index + 1);
+    else if (game.mode === "quiz") nextQuiz();
+  }, 1100);
+}
+
+// ---------- reading the hand ----------
+const read = { hand: null, history: [], shown: null, hold: null, trail: [], air: null, airCooldown: 0, firstSeen: 0 };
+const HOLD_MS = 500, SETTLE_MS = 500;
+const AIR_LETTERS = [
+  { letter: "Z", tip: 8, shape: "isPoint", limit: 0.17, ownLimit: 0.2 },
+  { letter: "J", tip: 20, shape: "isPinky", limit: 0.13, ownLimit: 0.18 },
+];
+// I Love You: thumb, pointer and pinky out, middle and ring down. Checked
+// against all 36 of Eli's scans: none of them (I, Y, L, D included) pass.
+function isILY(world) {
+  const f = (k) => straightness(world, [k, k + 1, k + 2, k + 3]);
+  const thumbOut = len3(world[4], world[9]) / (len3(world[0], world[9]) || 1);
+  return f(5) > 0.88 && f(17) > 0.92 && f(9) < 0.75 && f(13) < 0.85 && thumbOut > 0.7;
+}
+function handShapes(world) {
+  const f = (k) => straightness(world, [k, k + 1, k + 2, k + 3]);
+  const index = f(5), middle = f(9), ring = f(13), pinky = f(17);
+  return { isPoint: index > 0.75 && middle < 0.8 && ring < 0.85 && pinky < 0.88, isPinky: pinky > 0.7 && index < 0.85 && middle < 0.85 };
+}
+function checkAir(now, air) {
+  if (now < read.airCooldown) return null;
+  const run = read.trail.filter((q) => now - q.t < 1600);
+  if (run.length < 8) return null;
+  const size = run.reduce((sum, q) => sum + q.size, 0) / run.length;
+  let best = null;
+  for (let i = 0; i <= run.length - 8; i += 2) {
+    if (now - run[i].t < 350) break;
+    const piece = run.slice(i);
+    if (piece.filter((q) => q[air.shape]).length < piece.length * 0.75) continue;
+    const path = piece.map((q) => q.tips[air.tip]);
+    let length = 0;
+    for (let k = 1; k < path.length; k++) length += distance(path[k], path[k - 1]);
+    if (length < size) continue;
+    const d = strokeDistance(path, air.letter, alphabet.strokes[air.letter] || []);
+    const score = Math.min(d.own / air.ownLimit, d.built / air.limit);
+    if (score < 1 && (!best || score < best.score)) best = { score, path };
+  }
+  return best && { letter: air.letter, path: best.path };
+}
+function pickHand(result) {
+  const marks = result.landmarks || [], worlds = result.worldLandmarks || [];
+  const sides = result.handednesses || result.handedness || [];
+  if (!marks[0] || !worlds[0]) return null;
+  return { screen: marks[0].map(toScreen), world: worlds[0].map((q) => [q.x, q.y, q.z]), isLeft: sides[0]?.[0]?.categoryName === "Left" };
+}
+function updateRead(result, now) {
+  const hand = pickHand(result);
+  if (!hand) { read.hand = null; read.trail = []; read.history = []; read.shown = null; read.hold = null; read.firstSeen = 0; return; }
+  // smooth the drawn skeleton a little so it doesn't shake
+  if (read.hand && now - read.hand.seen < 200) hand.drawn = hand.screen.map((p, k) => [read.hand.drawn[k][0] + (p[0] - read.hand.drawn[k][0]) * 0.6, read.hand.drawn[k][1] + (p[1] - read.hand.drawn[k][1]) * 0.6]);
+  else hand.drawn = hand.screen;
+  hand.seen = now; read.firstSeen ||= now;
+  // steady the 3D hand a little before reading it (less flicker between signs)
+  const prev = read.hand && now - read.hand.seen < 200 ? read.hand.smooth : null;
+  hand.smooth = prev ? hand.world.map((q, k) => q.map((v, j) => prev[k][j] + (v - prev[k][j]) * 0.55)) : hand.world;
+  read.hand = hand;
+  const size = distance(hand.screen[0], hand.screen[9]);
+  read.trail.push({ t: now, tips: { 0: hand.screen[0], 8: hand.screen[8], 20: hand.screen[20] }, size, ...handShapes(hand.world) });
+  while (read.trail.length && now - read.trail[0].t > 1800) read.trail.shift();
+  if (now - read.firstSeen < SETTLE_MS || game.rightAt || !(game.mode === "learn" || game.mode === "quiz")) return;
+  const goal = target();
+  // J and Z are drawn in the air
+  const air = AIR_LETTERS.find((a) => a.letter === goal);
+  if (air) {
+    const found = checkAir(now, air);
+    if (found) { read.air = { ...found, at: now }; read.shown = { letter: goal }; gotIt(now); }
+  }
+  // The tracker sometimes guesses the wrong hand (it did on most B scans), so
+  // read it both ways and keep the closer match.
+  const model = isNumber(goal) ? numbers : alphabet;
+  let still;
+  if (air) {
+    const r1 = model.classify(hand.world, hand.isLeft), r2 = model.classify(hand.world, !hand.isLeft);
+    const r = (r2?.nearest ?? Infinity) < (r1?.nearest ?? Infinity) ? r2 : r1;
+    still = r && r.nearest < 1.8 ? ({ J: "I", Z: "?" }[r.letter] || r.letter) : "?";
+  } else {
+    // The card knows which sign you're going for. It counts when your hand is
+    // close to your scans of that sign and no other sign is clearly closer,
+    // so a sign that sits near another one (Q and G, P and K) still catches.
+    if (goal === "ILY") still = isILY(hand.smooth) ? "ILY" : "?";
+    else {
+    const a = model.nearestBy(hand.smooth, hand.isLeft), b = model.nearestBy(hand.smooth, !hand.isLeft);
+    let goalD = Infinity, best = "?", bestD = Infinity;
+    for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
+      const d = Math.min(a[k] ?? Infinity, b[k] ?? Infinity);
+      if (k === goal) goalD = d; else if (d < bestD) { bestD = d; best = k; }
+    }
+    still = goalD < 2 && goalD <= bestD * 1.2 ? goal : bestD < 1.8 ? ({ J: "I", Z: "?" }[best] || best) : "?";
+    }
+  }
+  read.history.push(still);
+  if (read.history.length > 6) read.history.shift();
+  const counts = {};
+  for (const l of read.history) counts[l] = (counts[l] || 0) + 1;
+  const [letter, votes] = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+  if (votes >= 4) read.shown = { letter };
+  if (air) return;
+  // 10 is the A shape plus a shake, so holding A still never counts as 10
+  if (goal === "10") {
+    if (read.shown?.letter === "10") read.tenAt = now;
+    if (now - (read.tenAt || 0) < 1500 && isShaking(now)) gotIt(now);
+    return;
+  }
+  // a static letter counts once it's held still for half a second
+  const recent = read.trail.slice(-4);
+  const isMoving = recent.length === 4 && distance(recent[0].tips[8], recent[3].tips[8]) / ((recent[3].t - recent[0].t) / 1000 || 1) > size * 1.5;
+  if (read.shown?.letter !== goal) { read.hold = null; return; }
+  if (!read.hold || isMoving) read.hold = { since: now };
+  else if (now - read.hold.since >= HOLD_MS) gotIt(now);
+}
+
+// ---------- drawing ----------
+const HAND_LINKS = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+const GREEN = "#2fe05a";
+function draw(now) {
+  ctx.fillStyle = "#0b0b0b"; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.translate(W, 0); ctx.scale(-1, 1);
+  ctx.drawImage(video, W - layout.offX - layout.dispW, layout.offY, layout.dispW, layout.dispH);
+  ctx.restore();
+  const hand = read.hand;
+  if (hand && now - hand.seen < 250) {
+    const points = hand.drawn, palm = distance(points[0], points[9]);
+    const isRight = !!game.rightAt;
+    ctx.save();
+    ctx.strokeStyle = isRight ? GREEN : "rgba(255,255,255,0.9)"; ctx.lineWidth = Math.max(1.5 * dpr, palm * 0.02); ctx.lineCap = "round";
+    ctx.beginPath(); for (const [a, b] of HAND_LINKS) { ctx.moveTo(...points[a]); ctx.lineTo(...points[b]); } ctx.stroke();
+    ctx.fillStyle = isRight ? GREEN : "#fff";
+    for (const [x, y] of points) { ctx.beginPath(); ctx.arc(x, y, Math.max(2 * dpr, palm * 0.03), 0, Math.PI * 2); ctx.fill(); }
+    // faint trail while drawing J or Z
+    const air = AIR_LETTERS.find((a) => a.letter === target());
+    if (air && !isRight) {
+      const run = read.trail.filter((q) => q[air.shape] && now - q.t < 900);
+      for (let k = 1; k < run.length; k++) {
+        ctx.strokeStyle = `rgba(255,255,255,${0.7 * (1 - (now - run[k].t) / 900)})`; ctx.lineWidth = 4 * dpr;
+        ctx.beginPath(); ctx.moveTo(...run[k - 1].tips[air.tip]); ctx.lineTo(...run[k].tips[air.tip]); ctx.stroke();
+      }
+    }
+    // the letter it reads, over your hand, with a ring filling while you hold it
+    const shown = read.shown?.letter;
+    if (shown && (game.mode === "learn" || game.mode === "quiz")) {
+      const xs = points.map((p) => p[0]), ys = points.map((p) => p[1]);
+      const x = (Math.min(...xs) + Math.max(...xs)) / 2, y = Math.max(Math.min(...ys) - 18 * dpr, 70 * dpr);
+      const size = Math.min(64 * dpr, H * 0.12);
+      ctx.font = `700 ${size}px "Helvetica Neue", Helvetica, Arial, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+      ctx.shadowColor = "rgba(0,0,0,0.6)"; ctx.shadowBlur = 12 * dpr;
+      ctx.fillStyle = isRight || shown === target() ? GREEN : shown === "?" ? "rgba(255,255,255,0.5)" : "#fff";
+      ctx.fillText(isRight ? target() : shown, x, y);
+      if (read.hold && !isRight) {
+        const k = Math.min(1, (now - read.hold.since) / HOLD_MS);
+        ctx.shadowBlur = 0; ctx.lineWidth = 3 * dpr; ctx.strokeStyle = GREEN;
+        ctx.beginPath(); ctx.arc(x, y - size * 0.5, size * 0.75, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2); ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+  if (read.air && now - read.air.at < 900) {
+    ctx.save(); ctx.strokeStyle = GREEN; ctx.lineWidth = 6 * dpr; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.globalAlpha = 1 - (now - read.air.at) / 900;
+    ctx.beginPath(); ctx.moveTo(...read.air.path[0]); for (const q of read.air.path.slice(1)) ctx.lineTo(...q); ctx.stroke(); ctx.restore();
+  }
+  if (!hand && (game.mode === "learn" || game.mode === "quiz")) {
+    ctx.save(); ctx.fillStyle = "rgba(255,255,255,0.8)"; ctx.font = `500 ${15 * dpr}px "Helvetica Neue", Helvetica, Arial, sans-serif`; ctx.textAlign = "center";
+    ctx.fillText("Hold your hand up where the camera can see it", W / 2, H - 24 * dpr); ctx.restore();
+  }
+}
+function drawPicture() {
+  const letter = target(), src = `./asl-app/hands/${PICTURES[letter] || letter + ".svg"}`;
+  if (pic.dataset.sign === letter) return;
+  pic.dataset.sign = letter; pic.src = src;
+  pic.alt = `Hand shape for ${label(letter)}`;
+  pic.classList.toggle("shake", letter === "10");
+}
+
+// ---------- loop ----------
+let lastVideoTime = -1, running = false, stream = null;
+function frame(now) {
+  if (!running) return;
+  if (landmarker && video.currentTime !== lastVideoTime) {
+    lastVideoTime = video.currentTime;
+    updateRead(landmarker.detectForVideo(video, now), now);
+  }
+  draw(now);
+  drawPicture();
+  requestAnimationFrame(frame);
+}
+// a quick setup step before the camera, once per visit
+function countOnce() {}
+function open(mode) {
+  if (sessionStorage.getItem("asl-setup")) return startCards(mode);
+  $("setup").classList.add("on");
+  $("setupGo").focus();
+  $("setupGo").onclick = () => { sessionStorage.setItem("asl-setup", "1"); $("setup").classList.remove("on"); startCards(mode); };
+}
+$("copyRepo").addEventListener("click", async () => {
+  const url = $("repoUrl").textContent;
+  try { await navigator.clipboard.writeText(url); }
+  catch { const r = document.createRange(); r.selectNodeContents($("repoUrl")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); document.execCommand("copy"); }
+  $("copyRepo").textContent = "Copied";
+  setTimeout(() => { $("copyRepo").textContent = "Copy link"; }, 1600);
+});
+async function startCards(mode) {
+  countOnce("start");
+  stage.classList.add("on");
+  document.body.style.overflow = "hidden";
+  statusEl.style.display = ""; statusEl.textContent = "Loading hand tracking...";
+  if (mode === "quiz") startQuiz(); else { const first = DECK.findIndex((l) => !learned.has(l)); go(first < 0 ? 0 : first); }
+  try {
+    await dataReady;
+    render(); resize();
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+    video.srcObject = stream;
+    await video.play();
+    resize();
+    if (!landmarker) await setupTracking();
+  } catch (error) {
+    statusEl.textContent = error?.name === "NotAllowedError" ? "The camera is blocked. Allow it in your browser and try again." : "Couldn't start the camera on this device.";
+    running = true; requestAnimationFrame(frame);
+    return;
+  }
+  statusEl.style.display = "none";
+  running = true;
+  requestAnimationFrame(frame);
+}
+function close() {
+  running = false;
+  stream?.getTracks().forEach((t) => t.stop()); stream = null; landmarkerReset();
+  stage.classList.remove("on");
+  document.body.style.overflow = "";
+}
+function landmarkerReset() { lastVideoTime = -1; read.hand = null; }
+$("start").onclick = () => open("learn");
+$("startQuiz").onclick = () => open("quiz");
+$("close").onclick = close;
+addEventListener("keydown", (e) => { if (e.key === "Escape" && stage.classList.contains("on")) close(); });
+// for checking without a camera: window.__asl.got() marks the current card right
+window.__asl = { game, read, alphabet, got: () => gotIt(performance.now()), render, go, feed: updateRead };
+</script>
+</body>
+</html>
